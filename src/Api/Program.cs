@@ -5,6 +5,7 @@ using Content.Application;
 using Content.Infrastructure;
 using Identity.Application;
 using Identity.Application.Login;
+using Identity.Application.RefreshTokens;
 using Identity.Application.Register;
 using Identity.Infrastructure;
 using Identity.Infrastructure.Jwt;
@@ -40,6 +41,8 @@ if (string.IsNullOrWhiteSpace(jwt?.Key))
 
 builder.Services.AddScoped<ITokenIssuer, JwtTokenIssuer>();
 builder.Services.AddScoped<LoginUseCase>();
+builder.Services.Configure<RefreshTokenOptions>(builder.Configuration.GetSection("RefreshTokens"));
+builder.Services.AddScoped<IRefreshTokenRepository, EfRefreshTokenRepository>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>

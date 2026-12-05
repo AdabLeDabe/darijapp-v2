@@ -1,4 +1,4 @@
-namespace Identity.Application;
+namespace Identity.Application.RefreshTokens;
 
 public sealed class RefreshToken
 {
