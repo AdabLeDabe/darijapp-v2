@@ -1,0 +1,82 @@
+# ============================================================
+#  Mode d'emploi :
+#  1. Lancer « Compte de test » une seule fois (la 2e fois → 400, normal)
+#  2. Lancer « Connexion » → mémorise les deux tokens
+#  3. Lancer les autres requêtes dans n'importe quel ordre
+# ============================================================
+
+### Compte de test (à lancer une fois)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "test@example.com", "password": "Motdepasse1", "displayName": "Test" }
+
+### Inscription d'un nouvel utilisateur à chaque fois (200 attendu)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "user-{{$uuid}}@example.com", "password": "Motdepasse1", "displayName": "Aléatoire" }
+
+### Inscription, mot de passe trop court (400 attendu)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "court@example.com", "password": "abc", "displayName": "Court" }
+
+### Connexion (mémorise accessToken et refreshToken)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "test@example.com", "password": "Motdepasse1" }
+
+> {%
+    client.test("Connexion réussie", () => {
+        client.assert(response.status === 200, "Statut reçu : " + response.status);
+    });
+    client.global.set("accessToken", response.body.accessToken);
+    client.global.set("refreshToken", response.body.refreshToken);
+    client.log("Refresh token : " + response.body.refreshToken);
+%}
+
+### Connexion, mauvais mot de passe (401 attendu)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "test@example.com", "password": "mauvais" }
+
+### Qui suis-je ? (200 attendu, après « Connexion »)
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{accessToken}}
+
+### Qui suis-je, sans token (401 attendu)
+GET {{baseUrl}}/api/auth/me
+
+### Refresh (200 attendu)
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{refreshToken}}" }
+
+> {%
+    client.global.set("oldRefreshToken", client.global.get("refreshToken"));
+    client.global.set("accessToken", response.body.accessToken);
+    client.global.set("refreshToken", response.body.refreshToken);
+%}
+
+### Réutilisation de l'ancien refresh token (401 attendu, et tout est révoqué)
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{oldRefreshToken}}" }
+
+### Refresh avec le token actuel, après la réutilisation (401 attendu)
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{refreshToken}}" }
+
+### Deconnection (toujours 204)
+POST {{baseUrl}}/api/auth/logout
+Content-Type: application/json
+
+{ "refreshToken": "{{refreshToken}}" }
