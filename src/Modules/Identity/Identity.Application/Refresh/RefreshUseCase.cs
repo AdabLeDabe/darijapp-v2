@@ -26,7 +26,9 @@ public sealed class RefreshUseCase(
         // Refresh token already revoked
         if (stored.RevokedAt is not null)
         {
-            logger.LogWarning($"This refresh token has already been revoked for user {stored.UserId}. Revoking every refresh token for this user.");
+            logger.LogWarning(
+                "Revoked refresh token reused for user {UserId}. Revoking every refresh token for this user.",
+                stored.UserId);
             foreach (var token in await refreshTokens.GetUnrevokedForUserAsync(stored.UserId, ct))
             {
                 token.Revoke(now);

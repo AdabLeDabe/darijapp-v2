@@ -74,3 +74,9 @@ POST {{baseUrl}}/api/auth/refresh
 Content-Type: application/json
 
 { "refreshToken": "{{refreshToken}}" }
+
+### Deconnection (toujours 204)
+POST {{baseUrl}}/api/auth/logout
+Content-Type: application/json
+
+{ "refreshToken": "{{refreshToken}}" }

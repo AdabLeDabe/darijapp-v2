@@ -5,6 +5,7 @@ using Content.Application;
 using Content.Infrastructure;
 using Identity.Application;
 using Identity.Application.Login;
+using Identity.Application.Logout;
 using Identity.Application.Refresh;
 using Identity.Application.Register;
 using Identity.Application.Token;
@@ -34,8 +35,10 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<RegisterUseCase>();
 
 // Identity - Token refresh
-
 builder.Services.AddScoped<RefreshUseCase>();
+
+// Identity - Logout
+builder.Services.AddScoped<LogoutUseCase>();
 
 // Identity - Login
 var jwtSection = builder.Configuration.GetSection("Jwt");
@@ -114,6 +117,13 @@ auth.MapGet("/me", (ClaimsPrincipal user) => Results.Ok(
         email = user.FindFirstValue("email"),
         roles = user.FindAll("role").Select(c => c.Value)
     })).RequireAuthorization();
+
+// Init identity logout
+auth.MapPost("/logout", async (LogoutInput input, LogoutUseCase useCase, CancellationToken ct) =>
+{
+    await useCase.ExecuteAsync(input, ct);
+    return Results.NoContent();
+});
 
 // Init identity token refresh
 auth.MapPost("/refresh", async (RefreshInput input, RefreshUseCase useCase, CancellationToken ct) =>
