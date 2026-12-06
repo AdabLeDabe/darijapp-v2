@@ -50,3 +50,27 @@ Authorization: Bearer {{accessToken}}
 
 ### Qui suis-je, sans token (401 attendu)
 GET {{baseUrl}}/api/auth/me
+
+### Refresh (200 attendu)
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{refreshToken}}" }
+
+> {%
+    client.global.set("oldRefreshToken", client.global.get("refreshToken"));
+    client.global.set("accessToken", response.body.accessToken);
+    client.global.set("refreshToken", response.body.refreshToken);
+%}
+
+### Réutilisation de l'ancien refresh token (401 attendu, et tout est révoqué)
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{oldRefreshToken}}" }
+
+### Refresh avec le token actuel, après la réutilisation (401 attendu)
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{refreshToken}}" }

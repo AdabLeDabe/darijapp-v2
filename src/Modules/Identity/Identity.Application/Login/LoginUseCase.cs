@@ -9,7 +9,6 @@ namespace Identity.Application.Login;
 public class LoginUseCase(
     UserManager<AppUser> userManager,
     AuthTokensIssuer authTokensIssuer,
-    ITokenIssuer tokenIssuer,
     IRefreshTokenRepository refreshTokensRepository,
     IOptions<RefreshTokenOptions> refreshTokenOptions,
     TimeProvider clock)

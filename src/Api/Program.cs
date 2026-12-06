@@ -33,6 +33,10 @@ builder.Services.AddIdentityCore<AppUser>(o =>
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<RegisterUseCase>();
 
+// Identity - Token refresh
+
+builder.Services.AddScoped<RefreshUseCase>();
+
 // Identity - Login
 var jwtSection = builder.Configuration.GetSection("Jwt");
 builder.Services.Configure<JwtOptions>(jwtSection);
@@ -110,6 +114,15 @@ auth.MapGet("/me", (ClaimsPrincipal user) => Results.Ok(
         email = user.FindFirstValue("email"),
         roles = user.FindAll("role").Select(c => c.Value)
     })).RequireAuthorization();
+
+// Init identity token refresh
+auth.MapPost("/refresh", async (RefreshInput input, RefreshUseCase useCase, CancellationToken ct) =>
+{
+    var result = await useCase.ExecuteAsync(input, ct);
+    return result.Status == ResultStatus.Success
+        ? Results.Ok(result.Content)
+        : Results.Unauthorized();
+});
 
 app.MapGet("/", () => "Hello World!");
 app.MapGet("/tests", async (GetElementsUseCase useCase, CancellationToken ct) => (await useCase.ExecuteAsync(new(), ct)).Content);
