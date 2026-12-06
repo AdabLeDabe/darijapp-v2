@@ -2,7 +2,7 @@ using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Identity.Application.RefreshTokens;
+namespace Identity.Application.Refresh;
 
 public static class RefreshTokenValue
 {

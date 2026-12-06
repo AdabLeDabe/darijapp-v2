@@ -1,4 +1,4 @@
-using Identity.Application.RefreshTokens;
+using Identity.Application.Refresh;
 
 namespace Identity.Infrastructure;
 

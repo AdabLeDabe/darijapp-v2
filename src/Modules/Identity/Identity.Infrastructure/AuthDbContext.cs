@@ -1,5 +1,5 @@
 using Identity.Application;
-using Identity.Application.RefreshTokens;
+using Identity.Application.Refresh;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;

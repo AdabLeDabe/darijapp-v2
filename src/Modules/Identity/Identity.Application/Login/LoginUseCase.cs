@@ -1,4 +1,5 @@
-using Identity.Application.RefreshTokens;
+using Identity.Application.Refresh;
+using Identity.Application.Token;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using SharedKernel;
@@ -7,6 +8,7 @@ namespace Identity.Application.Login;
 
 public class LoginUseCase(
     UserManager<AppUser> userManager,
+    AuthTokensIssuer authTokensIssuer,
     ITokenIssuer tokenIssuer,
     IRefreshTokenRepository refreshTokensRepository,
     IOptions<RefreshTokenOptions> refreshTokenOptions,
@@ -22,21 +24,13 @@ public class LoginUseCase(
         }
 
         var roles = await userManager.GetRolesAsync(user);
-        var accessToken = tokenIssuer.Issue(user, roles.ToArray());
+        var expiresAt = clock.GetUtcNow().AddDays(refreshTokenOptions.Value.LifetimeDays);
         
-        var now = clock.GetUtcNow();
-        var refreshValue = RefreshTokenValue.New();
-        var refreshToken = RefreshToken.Create(
-            user.Id, RefreshTokenValue.Hash(refreshValue), now, now.AddDays(refreshTokenOptions.Value.LifetimeDays));
-
-        await refreshTokensRepository.AddAsync(refreshToken, token);
+        var tokens = await authTokensIssuer.IssueAsync(user, roles.ToArray(), expiresAt, token);
         await refreshTokensRepository.SaveChangesAsync(token);
         
-        return Result<LoginOutput>.Success(
-            new LoginOutput(
-                accessToken.Value,
-                accessToken.ExpiresAt,
-                refreshValue,
-                refreshToken.ExpiresAt));
+        return Result<LoginOutput>.Success(new LoginOutput(
+            tokens.AccessToken, tokens.AccessTokenExpiresAt,
+            tokens.RefreshToken, tokens.RefreshTokenExpiresAt));
     }
 }
