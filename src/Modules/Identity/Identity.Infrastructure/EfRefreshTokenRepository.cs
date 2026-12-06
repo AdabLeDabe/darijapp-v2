@@ -10,7 +10,7 @@ public sealed class EfRefreshTokenRepository(AuthDbContext db) : IRefreshTokenRe
         db.RefreshTokens.Add(token);
         return Task.CompletedTask;
     }
-    
+
     public Task<RefreshToken?> FindByHashAsync(string tokenHash, CancellationToken ct) =>
         db.RefreshTokens.SingleOrDefaultAsync(t => t.TokenHash == tokenHash, ct);
 

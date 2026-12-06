@@ -3,7 +3,7 @@ namespace SharedKernel;
 public class Result<T>
 {
     public ResultStatus Status { get; init; }
-    
+
     public T? Content { get; init; }
 
     public static Result<T> NotFound()
@@ -25,7 +25,7 @@ public class Result<T>
     {
         return new Result<T>() { Status = ResultStatus.Invalid };
     }
-    
+
     public static Result<T> Unauthorized()
     {
         return new Result<T>() { Status = ResultStatus.Unauthorized };

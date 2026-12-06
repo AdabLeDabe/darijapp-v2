@@ -15,7 +15,7 @@ public sealed class RegisterUseCase(UserManager<AppUser> userManager, TimeProvid
             DisplayName = input.DisplayName,
             CreatedAt = clock.GetUtcNow(),
         };
-        
+
         var created = await userManager.CreateAsync(user, input.Password);
         if (!created.Succeeded)
         {

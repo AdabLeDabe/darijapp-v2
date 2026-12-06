@@ -14,7 +14,7 @@ public sealed class AuthDbContext(DbContextOptions<AuthDbContext> options)
     {
         base.OnModelCreating(builder);
         builder.HasDefaultSchema("identity");
-        
+
         builder.Entity<RefreshToken>(e =>
         {
             e.HasKey(x => x.Id);

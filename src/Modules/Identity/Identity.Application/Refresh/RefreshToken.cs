@@ -28,8 +28,8 @@ public sealed class RefreshToken
             ExpiresAt = expiresAt
         };
     }
-    
+
     public bool IsActive(DateTimeOffset now) => RevokedAt is null && ExpiresAt > now;
-    
+
     public void Revoke(DateTimeOffset now) => RevokedAt ??= now;
 }

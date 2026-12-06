@@ -22,7 +22,7 @@ public sealed class RefreshUseCase(
         {
             return Result<RefreshOutput>.Unauthorized();
         }
-        
+
         // Refresh token already revoked
         if (stored.RevokedAt is not null)
         {
@@ -37,20 +37,20 @@ public sealed class RefreshUseCase(
             await refreshTokens.SaveChangesAsync(ct);
             return Result<RefreshOutput>.Unauthorized();
         }
-        
+
         // Expired refresh token
         if (!stored.IsActive(now))
         {
             return Result<RefreshOutput>.Unauthorized();
         }
-        
+
         // User doesnt exist
         var user = await userManager.FindByIdAsync(stored.UserId.ToString());
         if (user is null)
         {
             return Result<RefreshOutput>.Unauthorized();
         }
-        
+
         // Actual refresh token
         stored.Revoke(now);
         var roles = await userManager.GetRolesAsync(user);

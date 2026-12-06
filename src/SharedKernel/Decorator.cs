@@ -10,7 +10,7 @@ public sealed class Decorator<TInput, TOutput>(IUnitOfWork unitOfWork, IUseCase<
         {
             await unitOfWork.SaveChangesAsync(token);
         }
-        
+
         return result;
     }
 }

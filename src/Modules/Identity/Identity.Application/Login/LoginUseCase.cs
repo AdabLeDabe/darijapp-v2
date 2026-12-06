@@ -24,10 +24,10 @@ public class LoginUseCase(
 
         var roles = await userManager.GetRolesAsync(user);
         var expiresAt = clock.GetUtcNow().AddDays(refreshTokenOptions.Value.LifetimeDays);
-        
+
         var tokens = await authTokensIssuer.IssueAsync(user, roles.ToArray(), expiresAt, token);
         await refreshTokensRepository.SaveChangesAsync(token);
-        
+
         return Result<LoginOutput>.Success(new LoginOutput(
             tokens.AccessToken, tokens.AccessTokenExpiresAt,
             tokens.RefreshToken, tokens.RefreshTokenExpiresAt));
