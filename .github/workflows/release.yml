@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*'] # ex. : git tag v0.1.0 && git push origin v0.1.0
+
+permissions:
+  contents: write # nécessaire pour créer la Release
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    needs: ci
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      # Valeurs factices : l'outil EF démarre Program.cs pour lire le modèle,
+      # et Program.cs exige une clé JWT. Aucune base n'est contactée.
+      Jwt__Key: build-only-dummy-key-not-used-anywhere-000000000000
+      ConnectionStrings__Default: Host=localhost;Database=dummy;Username=dummy;Password=dummy
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install dotnet-ef
+        run: dotnet tool install --global dotnet-ef --version 10.0.14
+
+      - name: Publish API
+        run: |
+          dotnet publish src/Api/Api.csproj -c Release -o out/api \
+            -p:Version="${TAG#v}"
+
+      - name: Generate migration scripts (idempotent SQL)
+        run: |
+          mkdir -p out/migrations
+          dotnet ef migrations script --idempotent \
+            --project src/Modules/Identity/Identity.Infrastructure \
+            --startup-project src/Api --context AuthDbContext \
+            -o out/migrations/01-identity.sql
+          dotnet ef migrations script --idempotent \
+            --project src/Modules/Content/Content.Infrastructure \
+            --startup-project src/Api --context TestDbContext \
+            -o out/migrations/02-content.sql
+
+      - name: Zip
+        run: |
+          cd out
+          zip -r "../darijapp-${TAG}.zip" .
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" "darijapp-${TAG}.zip" \
+            --title "$TAG" --generate-notes
