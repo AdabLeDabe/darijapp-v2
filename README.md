@@ -71,3 +71,83 @@ The API listens on http://localhost:5140. Requests ready to send are in `src/Api
 ```
 dotnet ef migrations add <Name> --project src/Modules/<Module>/<Module>.Infrastructure --startup-project src/Api --context <DbContext>
 ```
+
+## Running a release
+
+Each version tag (`v0.1.0`, …) produces a GitHub Release with a `darijapp-<version>.zip` attached, containing:
+
+- `api/`: the published API
+- `migrations/`: idempotent SQL scripts, one per module
+
+The release contains the application only. The database is infrastructure: it is set up once and kept from one release to the next.
+
+### Prerequisites
+
+- [ASP.NET Core 10 Runtime](https://dotnet.microsoft.com/download) (the SDK also works)
+- A PostgreSQL database. For a local test, use the one from this repo: `docker compose up -d` (see section 1)
+
+### 1. Get the release
+
+Download the zip from the **Releases** page of the repository and extract it.
+
+### 2. Apply the migrations
+
+The scripts check what is already applied, so they can be run on an empty database or on an existing one, in this order:
+
+1. `01-identity.sql`
+2. `02-content.sql`
+
+With `psql` installed:
+```
+psql -h localhost -U app -d appdb -f migrations/01-identity.sql
+psql -h localhost -U app -d appdb -f migrations/02-content.sql
+```
+
+Or through the Docker container, from the repo folder (adjust the path to the extracted zip):
+```
+# Linux / macOS / Git Bash
+docker compose exec -T postgres psql -U app -d appdb < path/to/migrations/01-identity.sql
+docker compose exec -T postgres psql -U app -d appdb < path/to/migrations/02-content.sql
+# PowerShell
+Get-Content path\to\migrations\01-identity.sql -Raw | docker compose exec -T postgres psql -U app -d appdb
+Get-Content path\to\migrations\02-content.sql -Raw | docker compose exec -T postgres psql -U app -d appdb
+```
+
+### 3. Configure
+
+User secrets are only loaded in Development, and a release runs in Production, so configuration comes from environment variables. A `:` in a setting name becomes `__`.
+
+| Variable | Value |
+| --- | --- |
+| `ConnectionStrings__Default` | connection string to the database |
+| `Jwt__Key` | key used to sign tokens (`openssl rand -base64 48`) |
+| `ASPNETCORE_URLS` | optional, defaults to `http://localhost:5000` |
+
+```
+# Linux / macOS / Git Bash
+export ConnectionStrings__Default="Host=localhost;Port=5432;Database=appdb;Username=app;Password=devpassword"
+export Jwt__Key="generated key"
+export ASPNETCORE_URLS="http://localhost:5140"
+# PowerShell
+$env:ConnectionStrings__Default = "Host=localhost;Port=5432;Database=appdb;Username=app;Password=devpassword"
+$env:Jwt__Key = "generated key"
+$env:ASPNETCORE_URLS = "http://localhost:5140"
+```
+
+These variables only last for the current terminal.
+
+### 4. Run
+
+From the `api/` folder:
+```
+dotnet Api.dll
+```
+
+### Upgrading to a new release
+
+1. Stop the API.
+2. Replace the `api/` folder with the new one.
+3. Run the new migration scripts (step 2).
+4. Start the API again.
+
+The database and its data stay in place.
