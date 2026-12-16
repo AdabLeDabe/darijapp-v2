@@ -14,6 +14,9 @@ jobs:
   package:
     needs: ci
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     env:
       TAG: ${{ github.ref_name }}
       # Valeurs factices : l'outil EF démarre Program.cs pour lire le modèle,
