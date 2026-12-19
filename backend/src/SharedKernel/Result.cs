@@ -1,33 +1,35 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace SharedKernel;
 
-public class Result<T>
+/// <summary>
+/// Outcome of an operation: holds a value if it succeeded, or an error if it failed, never both.
+/// </summary>
+public sealed class Result<T>
 {
-    public ResultStatus Status { get; init; }
+    private readonly T? _value;
 
-    public T? Content { get; init; }
-
-    public static Result<T> NotFound()
+    private Result(T value)
     {
-        return new Result<T>() { Status = ResultStatus.NotFound };
+        _value = value;
     }
 
-    public static Result<T> Forbidden()
+    private Result(Error error)
     {
-        return new Result<T>() { Status = ResultStatus.Forbidden };
+        Error = error;
     }
 
-    public static Result<T> Success(T content)
-    {
-        return new Result<T>() { Status = ResultStatus.Success, Content = content };
-    }
+    public Error? Error { get; }
 
-    public static Result<T> Invalid()
-    {
-        return new Result<T>() { Status = ResultStatus.Invalid };
-    }
+    [MemberNotNullWhen(false, nameof(Error))]
+    public bool IsSuccess => Error is null;
 
-    public static Result<T> Unauthorized()
-    {
-        return new Result<T>() { Status = ResultStatus.Unauthorized };
-    }
+    public T Value => IsSuccess
+        ? _value!
+        : throw new InvalidOperationException($"A failed result has no value (error: {Error.Code}).");
+
+    // Allow use cases to directly write "return value;" or "return error;"
+    public static implicit operator Result<T>(T value) => new(value);
+
+    public static implicit operator Result<T>(Error error) => new(error);
 }

@@ -19,12 +19,12 @@ public sealed class RegisterUseCase(UserManager<AppUser> userManager, TimeProvid
         var created = await userManager.CreateAsync(user, input.Password);
         if (!created.Succeeded)
         {
-            return Result<Guid>.Invalid();
+            return AuthErrors.RegistrationInvalid(created.Errors);
         }
 
         var roleAdded = await userManager.AddToRoleAsync(user, Roles.Learner);
         if (!roleAdded.Succeeded)
             throw new InvalidOperationException($"Unable to find role: {Roles.Learner}");
-        return Result<Guid>.Success(user.Id);
+        return user.Id;
     }
 }

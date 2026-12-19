@@ -77,7 +77,27 @@ builder.Services.AddWriteUseCase<AddElementUseCase, AddElementInput, VoidOutput>
 builder.Services.AddWriteUseCase<RemoveElementUseCase, int, VoidOutput>();
 builder.Services.AddScoped<GetElementsUseCase>();
 
+// Errors - every error response uses the ProblemDetails format
+builder.Services.AddProblemDetails();
+
+// Request bodies - a missing or null field is rejected with a 400, unless it is declared nullable or optional
+builder.Services.ConfigureHttpJsonOptions(o =>
+{
+    o.SerializerOptions.RespectRequiredConstructorParameters = true;
+    o.SerializerOptions.RespectNullableAnnotations = true;
+});
+
 var app = builder.Build();
+
+// Unhandled exceptions, a malformed request being the client's fault rather than a 500
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    StatusCodeSelector = ex => ex is BadHttpRequestException badRequest
+        ? badRequest.StatusCode
+        : StatusCodes.Status500InternalServerError
+});
+// Error responses without a body, e.g. unknown routes or missing access tokens
+app.UseStatusCodePages();
 
 // Init identity roles
 using (var scope = app.Services.CreateScope())
@@ -94,9 +114,7 @@ var auth = app.MapGroup("/api/auth");
 auth.MapPost("/register", async (RegisterInput input, RegisterUseCase useCase, CancellationToken ct) =>
 {
     var result = await useCase.ExecuteAsync(input, ct);
-    return result.Status == ResultStatus.Success
-        ? Results.Ok(new { id = result.Content })
-        : Results.BadRequest();
+    return result.ToHttpResult(id => Results.Ok(new { id }));
 });
 
 // Init identity login
@@ -106,9 +124,7 @@ app.UseAuthorization();
 auth.MapPost("/login", async (LoginInput input, LoginUseCase useCase, CancellationToken ct) =>
 {
     var result = await useCase.ExecuteAsync(input, ct);
-    return result.Status == ResultStatus.Success
-        ? Results.Ok(result.Content)
-        : Results.Unauthorized();
+    return result.ToHttpResult();
 });
 auth.MapGet("/me", (ClaimsPrincipal user) => Results.Ok(
     new
@@ -121,20 +137,22 @@ auth.MapGet("/me", (ClaimsPrincipal user) => Results.Ok(
 // Init identity logout
 auth.MapPost("/logout", async (LogoutInput input, LogoutUseCase useCase, CancellationToken ct) =>
 {
-    await useCase.ExecuteAsync(input, ct);
-    return Results.NoContent();
+    var result = await useCase.ExecuteAsync(input, ct);
+    return result.ToHttpResult(_ => Results.NoContent());
 });
 
 // Init identity token refresh
 auth.MapPost("/refresh", async (RefreshInput input, RefreshUseCase useCase, CancellationToken ct) =>
 {
     var result = await useCase.ExecuteAsync(input, ct);
-    return result.Status == ResultStatus.Success
-        ? Results.Ok(result.Content)
-        : Results.Unauthorized();
+    return result.ToHttpResult();
 });
 
 app.MapGet("/", () => "Hello World!");
-app.MapGet("/tests", async (GetElementsUseCase useCase, CancellationToken ct) => (await useCase.ExecuteAsync(new(), ct)).Content);
+app.MapGet("/tests", async (GetElementsUseCase useCase, CancellationToken ct) =>
+{
+    var result = await useCase.ExecuteAsync(new(), ct);
+    return result.ToHttpResult(elements => Results.Text(elements));
+});
 
 app.Run();

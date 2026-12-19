@@ -8,6 +8,6 @@ public class RemoveElementUseCase(ITestElementRepository repository) : IUseCase<
     {
         await repository.RemoveElement(input, token);
 
-        return Result<VoidOutput>.Success(new());
+        return new VoidOutput();
     }
 }

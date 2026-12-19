@@ -6,7 +6,7 @@ public sealed class Decorator<TInput, TOutput>(IUnitOfWork unitOfWork, IUseCase<
     public async Task<Result<TOutput>> ExecuteAsync(TInput input, CancellationToken token)
     {
         var result = await inner.ExecuteAsync(input, token);
-        if (result.Status == ResultStatus.Success)
+        if (result.IsSuccess)
         {
             await unitOfWork.SaveChangesAsync(token);
         }

@@ -14,6 +14,6 @@ public sealed class LogoutUseCase(IRefreshTokenRepository refreshTokens, TimePro
             stored.Revoke(clock.GetUtcNow());
             await refreshTokens.SaveChangesAsync(ct);
         }
-        return Result<VoidOutput>.Success(new());
+        return new VoidOutput();
     }
 }

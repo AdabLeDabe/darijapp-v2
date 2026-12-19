@@ -20,7 +20,7 @@ public sealed class RefreshUseCase(
         // Unknown refresh token
         if (stored is null)
         {
-            return Result<RefreshOutput>.Unauthorized();
+            return AuthErrors.InvalidRefreshToken;
         }
 
         // Refresh token already revoked
@@ -35,20 +35,20 @@ public sealed class RefreshUseCase(
             }
 
             await refreshTokens.SaveChangesAsync(ct);
-            return Result<RefreshOutput>.Unauthorized();
+            return AuthErrors.InvalidRefreshToken;
         }
 
         // Expired refresh token
         if (!stored.IsActive(now))
         {
-            return Result<RefreshOutput>.Unauthorized();
+            return AuthErrors.InvalidRefreshToken;
         }
 
         // User doesnt exist
         var user = await userManager.FindByIdAsync(stored.UserId.ToString());
         if (user is null)
         {
-            return Result<RefreshOutput>.Unauthorized();
+            return AuthErrors.InvalidRefreshToken;
         }
 
         // Actual refresh token
@@ -57,8 +57,8 @@ public sealed class RefreshUseCase(
         var tokens = await authTokensIssuer.IssueAsync(user, roles.ToArray(), stored.ExpiresAt, ct);
         await refreshTokens.SaveChangesAsync(ct);
 
-        return Result<RefreshOutput>.Success(new RefreshOutput(
+        return new RefreshOutput(
             tokens.AccessToken, tokens.AccessTokenExpiresAt,
-            tokens.RefreshToken, tokens.RefreshTokenExpiresAt));
+            tokens.RefreshToken, tokens.RefreshTokenExpiresAt);
     }
 }

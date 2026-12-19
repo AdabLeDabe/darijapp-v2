@@ -13,9 +13,9 @@ public sealed class TestElement
     {
         if (content == "hello")
         {
-            return Result<TestElement>.Forbidden();
+            return ContentErrors.ForbiddenContent;
         }
-        return Result<TestElement>.Success(new TestElement() { Content = content });
+        return new TestElement() { Content = content };
     }
 
     public int Id { get; private set; }

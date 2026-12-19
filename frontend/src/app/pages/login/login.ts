@@ -3,6 +3,7 @@ import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth';
+import { toErrorMessage } from '../../core/api-problem';
 
 @Component({
     selector: 'app-login',
@@ -40,11 +41,7 @@ export class Login {
             next: () => this.router.navigateByUrl('/'),
             error: (err: HttpErrorResponse) => {
                 this.loading.set(false);
-                this.error.set(
-                    err.status === 401
-                    ? 'E-mail ou mot de passe incorrect.'
-                    : 'Impossible de joindre le serveur. Réessayez plus tard.'
-                );
+                this.error.set(toErrorMessage(err));
             }
         });
     }

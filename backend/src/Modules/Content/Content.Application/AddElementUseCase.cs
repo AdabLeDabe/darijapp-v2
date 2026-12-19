@@ -9,12 +9,12 @@ public sealed class AddElementUseCase(ITestElementRepository repository) : IUseC
     {
         var testElement = TestElement.Create(input.Content);
 
-        if (testElement is { Status: ResultStatus.Success, Content: not null })
+        if (!testElement.IsSuccess)
         {
-            await repository.AddElement(testElement.Content, token);
-            return Result<VoidOutput>.Success(new());
+            return testElement.Error;
         }
 
-        return new Result<VoidOutput>() { Status = testElement.Status };
+        await repository.AddElement(testElement.Value, token);
+        return new VoidOutput();
     }
 }
