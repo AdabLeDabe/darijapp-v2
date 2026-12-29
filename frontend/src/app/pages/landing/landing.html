@@ -1,0 +1,36 @@
+<div class="auth">
+    <section class="auth__hero">
+        <div class="brand">
+            <span class="brand__logo" aria-hidden="true">د</span>
+            <span class="brand__name">DarijApp</span>
+        </div>
+
+        <div class="auth__pitch">
+            <p class="auth__script" lang="ar" dir="rtl">الدارجة</p>
+            <p class="auth__headline">Apprenez l'arabe que la Tunisie parle vraiment.</p>
+            <p class="auth__sub">De courtes leçons de darija tunisien, en alphabet arabe et en lettres latines.</p>
+        </div>
+
+        <ul class="auth__samples" aria-label="Exemples de phrases">
+            @for (s of samples; track s.latin) {
+            <li>{{ s.latin }} · <span class="ar" lang="ar" dir="rtl">{{ s.ar }}</span> · {{ s.meaning }}</li>
+            }
+        </ul>
+    </section>
+
+    <main class="auth__panel">
+        @if (mode() === 'login') {
+            <p class="auth__foot">
+                Pas de compte ?
+                <button type="button" class="btn--text" (click)="mode.set('register')">Créer un compte</button>
+            </p>
+            <app-login />
+        } @else {
+            <p class="auth__foot">
+                Déjà inscrit ?
+                <button type="button" class="btn--text" (click)="mode.set('login')">Se connecter</button>
+            </p>
+            <app-register />
+        }
+    </main>
+</div>

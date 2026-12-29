@@ -13,6 +13,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     steps:
     - uses: actions/checkout@v5
     - name: Setup .NET
@@ -26,5 +29,5 @@ jobs:
     - name: Lint
       run: dotnet format darijapp-v2.sln --no-restore --verify-no-changes
     - name: Test
-      if: hashFiles('tests/**/*.csproj') != ''
+      if: hashFiles('backend/tests/**/*.csproj') != ''
       run: dotnet test darijapp-v2.sln --no-build -c Release

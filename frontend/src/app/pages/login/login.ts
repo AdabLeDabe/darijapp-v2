@@ -1,0 +1,46 @@
+import { Component, inject, signal } from '@angular/core';
+import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { AuthService } from '../../core/auth';
+import { toErrorMessage } from '../../core/api-problem';
+
+@Component({
+    selector: 'app-login',
+    imports: [ReactiveFormsModule],
+    templateUrl: './login.html',
+    host: { class: 'auth__form' }
+})
+export class Login {
+    private auth = inject(AuthService);
+    private router = inject(Router);
+
+    form = inject(FormBuilder).nonNullable.group({
+        email: ['', {
+            validators: [Validators.required, Validators.email],
+            updateOn: 'submit'
+        }],
+        password: ['', Validators.required]
+    });
+
+    loading = signal(false);
+    error = signal<string | null>(null);
+
+    submit() {
+        if (this.form.invalid) {
+            this.form.markAllAsTouched();
+            return;
+        }
+        this.loading.set(true);
+        this.error.set(null);
+
+        const { email, password } = this.form.getRawValue();
+        this.auth.login(email, password).subscribe({
+            next: () => this.router.navigateByUrl('/'),
+            error: (err: HttpErrorResponse) => {
+                this.loading.set(false);
+                this.error.set(toErrorMessage(err));
+            }
+        });
+    }
+}
