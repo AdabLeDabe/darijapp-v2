@@ -1,6 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { matchFields } from '../../core/validators';
+import { RegistrationService } from '../../core/registration';
+import { Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { toErrorMessage } from '../../core/api-problem';
+import { AuthService } from '../../core/auth';
 
 @Component({
     imports: [ReactiveFormsModule],
@@ -9,6 +14,10 @@ import { matchFields } from '../../core/validators';
     host: { class: 'auth__form' }
 })
 export class Register {
+    private registration = inject(RegistrationService);
+    private auth = inject(AuthService);
+    private router = inject(Router);
+
     form = inject(FormBuilder).nonNullable.group({
         displayName: ['', {
             validators: [Validators.required],
@@ -18,7 +27,7 @@ export class Register {
             validators: [Validators.required, Validators.email],
             updateOn: 'submit'
         }],
-        password: ['', Validators.required],
+        password: ['', Validators.required, Validators.minLength(8)],
         passwordConfirm: ['', Validators.required]
     },
         {
@@ -36,6 +45,23 @@ export class Register {
         this.loading.set(true);
         this.error.set(null);
 
-        
+        const { displayName, email, password } = this.form.getRawValue();
+        this.registration.register(displayName, email, password).subscribe({
+            next: () => this.login(email, password),
+            error: (err: HttpErrorResponse) => {
+                this.loading.set(false);
+                this.error.set(toErrorMessage(err));
+            }
+        })
+    }
+
+    private login(email: string, password: string) {
+        this.auth.login(email, password).subscribe({
+            next: () => this.router.navigateByUrl('/'),
+            error: (err: HttpErrorResponse) => {
+                this.loading.set(false);
+                this.error.set(toErrorMessage(err));
+            }
+        });
     }
 }

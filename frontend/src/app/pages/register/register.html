@@ -27,8 +27,9 @@
 
     <div class="field">
         <label class="label" for="password">Mot de passe</label>
-        <input id="password" class="input input--lg" type="password" autocomplete="current-password"
+        <input id="password" class="input input--lg" type="password" autocomplete="new-password"
             formControlName="password">
+        <span class="hint">Au moins 8 caractères.</span>
         @if (form.controls.password.touched && form.controls.password.invalid) {
         <span class="hint">Saisissez votre mot de passe.</span>
         }
@@ -36,7 +37,7 @@
 
     <div class="field">
         <label class="label" for="passwordConfirm">Confirmez le mot de passe</label>
-        <input id="passwordConfirm" class="input input--lg" type="password" 
+        <input id="passwordConfirm" class="input input--lg" type="password" autocomplete="new-password"
             formControlName="passwordConfirm">
         @if (form.controls.passwordConfirm.touched && form.hasError('fieldsMismatch')) {
         <span class="hint">Les mots de passe ne correspondent pas.</span>
