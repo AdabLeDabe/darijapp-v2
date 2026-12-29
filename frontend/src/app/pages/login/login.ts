@@ -15,18 +15,15 @@ export class Login {
     private router = inject(Router);
 
     form = inject(FormBuilder).nonNullable.group({
-        email: ['', [Validators.required, Validators.email]],
+        email: ['', {
+            validators: [Validators.required, Validators.email],
+            updateOn: 'submit'
+        }],
         password: ['', Validators.required]
     });
 
     loading = signal(false);
     error = signal<string | null>(null);
-
-    samples = [
-        { latin: 'Aslema', ar: 'عسلامة', meaning: 'Bonjour' },
-        { latin: 'Labes?', ar: 'لاباس؟', meaning: 'Ça va ?' },
-        { latin: 'Behi', ar: 'باهي', meaning: "D'accord" },
-    ];
 
     submit() {
         if (this.form.invalid) {
