@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { Login } from '../login/login';
 import { Register } from '../register/register';
 
@@ -9,6 +9,8 @@ import { Register } from '../register/register';
   templateUrl: './landing.html',
 })
 export class Landing {
+    mode = signal<'login' | 'register'>('login');
+
     samples = [
         { latin: 'Aslema', ar: 'عسلامة', meaning: 'Bonjour' },
         { latin: 'Labes?', ar: 'لاباس؟', meaning: 'Ça va ?' },

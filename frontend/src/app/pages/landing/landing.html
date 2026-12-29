@@ -13,12 +13,24 @@
 
         <ul class="auth__samples" aria-label="Exemples de phrases">
             @for (s of samples; track s.latin) {
-                <li>{{ s.latin }} · <span class="ar" lang="ar" dir="rtl">{{ s.ar }}</span> · {{ s.meaning }}</li>
+            <li>{{ s.latin }} · <span class="ar" lang="ar" dir="rtl">{{ s.ar }}</span> · {{ s.meaning }}</li>
             }
         </ul>
     </section>
 
     <main class="auth__panel">
-        <app-register />
+        @if (mode() === 'login') {
+            <p class="auth__foot">
+                Pas de compte ?
+                <button type="button" class="btn--text" (click)="mode.set('register')">Créer un compte</button>
+            </p>
+            <app-login />
+        } @else {
+            <p class="auth__foot">
+                Déjà inscrit ?
+                <button type="button" class="btn--text" (click)="mode.set('login')">Se connecter</button>
+            </p>
+            <app-register />
+        }
     </main>
 </div>
