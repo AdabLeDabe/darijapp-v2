@@ -8,7 +8,8 @@ import { toErrorMessage } from '../../core/api-problem';
 @Component({
     selector: 'app-login',
     imports: [ReactiveFormsModule],
-    templateUrl: './login.html'
+    templateUrl: './login.html',
+    host: { class: 'auth__form' }
 })
 export class Login {
     private auth = inject(AuthService);

@@ -1,0 +1,41 @@
+<div class="stack stack-6">
+    <h1 class="title-md">Bienvenue</h1>
+    <p class="lead">Inscrivez-vous pour commencer vos leçons.</p>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+    @if (error()) {
+    <p class="alert" role="alert">{{ error() }}</p>
+    }
+
+    <div class="field">
+        <label class="label" for="email">E-mail</label>
+        <input id="email" class="input input--lg" type="email" autocomplete="email" placeholder="vous@exemple.com"
+            formControlName="email">
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+        <span class="hint">Saisissez une adresse e-mail valide.</span>
+        }
+    </div>
+
+    <div class="field">
+        <label class="label" for="password">Mot de passe</label>
+        <input id="password" class="input input--lg" type="password" autocomplete="current-password"
+            formControlName="password">
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+        <span class="hint">Saisissez votre mot de passe.</span>
+        }
+    </div>
+
+    <div class="field">
+        <label class="label" for="password">Confirmez le mot de passe</label>
+        <input id="passwordConfirm" class="input input--lg" type="password"
+            formControlName="passwordConfirm">
+        @if (form.controls.passwordConfirm.touched && form.hasError('fieldsMismatch')) {
+        <span class="hint">Les mots de passe ne correspondent pas.</span>
+        }
+    </div>
+
+    <button class="btn btn--primary btn--lg btn--block" type="submit" [disabled]="loading()">
+        {{ loading() ? 'Inscription en cours' : "S'inscrire" }}
+    </button>
+</form>

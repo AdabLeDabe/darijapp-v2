@@ -1,34 +1,32 @@
-<div class="auth__form">
-    <div class="stack stack-6">
-        <h1 class="title-md">Bon retour</h1>
-        <p class="lead">Connectez-vous pour continuer vos leçons.</p>
+<div class="stack stack-6">
+    <h1 class="title-md">Bon retour</h1>
+    <p class="lead">Connectez-vous pour continuer vos leçons.</p>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+    @if (error()) {
+    <p class="alert" role="alert">{{ error() }}</p>
+    }
+
+    <div class="field">
+        <label class="label" for="email">E-mail</label>
+        <input id="email" class="input input--lg" type="email" autocomplete="email" placeholder="vous@exemple.com"
+            formControlName="email">
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+        <span class="hint">Saisissez une adresse e-mail valide.</span>
+        }
     </div>
 
-    <form [formGroup]="form" (ngSubmit)="submit()">
-        @if (error()) {
-        <p class="alert" role="alert">{{ error() }}</p>
+    <div class="field">
+        <label class="label" for="password">Mot de passe</label>
+        <input id="password" class="input input--lg" type="password" autocomplete="current-password"
+            formControlName="password">
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+        <span class="hint">Saisissez votre mot de passe.</span>
         }
+    </div>
 
-        <div class="field">
-            <label class="label" for="email">E-mail</label>
-            <input id="email" class="input input--lg" type="email" autocomplete="email" placeholder="vous@exemple.com"
-                formControlName="email">
-            @if (form.controls.email.touched && form.controls.email.invalid) {
-            <span class="hint">Saisissez une adresse e-mail valide.</span>
-            }
-        </div>
-
-        <div class="field">
-            <label class="label" for="password">Mot de passe</label>
-            <input id="password" class="input input--lg" type="password" autocomplete="current-password"
-                formControlName="password">
-            @if (form.controls.password.touched && form.controls.password.invalid) {
-            <span class="hint">Saisissez votre mot de passe.</span>
-            }
-        </div>
-
-        <button class="btn btn--primary btn--lg btn--block" type="submit" [disabled]="loading()">
-            {{ loading() ? 'Connexion…' : 'Se connecter' }}
-        </button>
-    </form>
-</div>
+    <button class="btn btn--primary btn--lg btn--block" type="submit" [disabled]="loading()">
+        {{ loading() ? 'Connexion…' : 'Se connecter' }}
+    </button>
+</form>

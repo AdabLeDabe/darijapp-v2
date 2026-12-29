@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
 import { Login } from '../login/login';
+import { Register } from '../register/register';
 
 @Component({
-  imports: [Login],
+  imports: [Login, Register],
   selector: 'app-landing',
   styleUrl: './landing.css',
   templateUrl: './landing.html',
