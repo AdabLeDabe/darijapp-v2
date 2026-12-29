@@ -10,6 +10,10 @@ import { matchFields } from '../../core/validators';
 })
 export class Register {
     form = inject(FormBuilder).nonNullable.group({
+        displayName: ['', {
+            validators: [Validators.required],
+            updateOn: 'submit'
+        }],
         email: ['', {
             validators: [Validators.required, Validators.email],
             updateOn: 'submit'
@@ -25,6 +29,13 @@ export class Register {
     error = signal<string | null>(null);
 
     submit() {
+        if (this.form.invalid) {
+            this.form.markAllAsTouched();
+            return;
+        }
+        this.loading.set(true);
+        this.error.set(null);
 
+        
     }
 }

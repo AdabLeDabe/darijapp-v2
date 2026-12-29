@@ -9,6 +9,14 @@
     }
 
     <div class="field">
+        <label class="label" for="displayName">Pseudo</label>
+        <input id="displayName" class="input input--lg" type="text" formControlName="displayName">
+        @if (form.controls.displayName.touched && form.controls.displayName.invalid) {
+        <span class="hint">Saisissez un pseudo valide.</span>
+        }
+    </div>
+
+    <div class="field">
         <label class="label" for="email">E-mail</label>
         <input id="email" class="input input--lg" type="email" autocomplete="email" placeholder="vous@exemple.com"
             formControlName="email">
@@ -27,8 +35,8 @@
     </div>
 
     <div class="field">
-        <label class="label" for="password">Confirmez le mot de passe</label>
-        <input id="passwordConfirm" class="input input--lg" type="password"
+        <label class="label" for="passwordConfirm">Confirmez le mot de passe</label>
+        <input id="passwordConfirm" class="input input--lg" type="password" 
             formControlName="passwordConfirm">
         @if (form.controls.passwordConfirm.touched && form.hasError('fieldsMismatch')) {
         <span class="hint">Les mots de passe ne correspondent pas.</span>
