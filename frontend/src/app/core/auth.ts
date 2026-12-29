@@ -19,6 +19,13 @@ export class AuthService {
             .pipe(tap(tokens => this.saveTokens(tokens)))
     }
 
+    logout() {
+        var refreshToken = localStorage.getItem('refreshToken') 
+        return this.http
+            .post<LoginResponse>('/api/auth/logout', { refreshToken })
+            .pipe(tap(() => this.removeTokens()))
+    }
+
     isLoggedIn(): boolean {
         return localStorage.getItem('accessToken') !== null;
     }
@@ -26,5 +33,10 @@ export class AuthService {
     private saveTokens(tokens: LoginResponse) {
         localStorage.setItem('accessToken', tokens.accessToken);
         localStorage.setItem('refreshToken', tokens.refreshToken);
+    }
+
+    private removeTokens() {
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
     }
 }
